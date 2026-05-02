@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Pet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FFB7C5;
+      --text-shadow: 2px 2px 0px #000;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Press Start 2P', monospace;
+      background: linear-gradient(to bottom, #4CA1AF, #C4E0E5);
+      height: 100vh;
+      color: white;
+      user-select: none;
+    }
+
+    /* Environment */
+    #grass {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 35%;
+      background: linear-gradient(to bottom, #56ab2f, #a8e063);
+      border-top: 6px solid #3d801e;
+      z-index: 1;
+    }
+
+    .cloud {
+      position: absolute;
+      opacity: 0.8;
+      animation: float linear infinite;
+      z-index: 0;
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 35%;
+      transform: translateY(10%);
+      z-index: 2;
+    }
+
+    @keyframes float {
+      from { transform: translateX(-100vw); }
+      to { transform: translateX(100vw); }
+    }
+
+    .animal-move {
+      position: absolute;
+      right: -200px;
+      animation: walkLeft linear forwards;
+    }
+    @keyframes walkLeft {
+      from { transform: translateX(0); }
+      to { transform: translateX(-120vw); }
+    }
+
+    /* UI elements */
+    #ui {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 10;
+      text-shadow: var(--text-shadow);
+      pointer-events: none;
+    }
+
+    #left-ui {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    #right-ui {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 15px;
+      pointer-events: auto;
+    }
+
+    #shop-modal, #skins-modal, #account-modal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 400px;
+      background: rgba(44, 62, 80, 0.95);
+      border: 4px solid #FFB7C5;
+      padding: 20px;
+      z-index: 100;
+      color: white;
+      text-shadow: 1px 1px 0 #000;
+      box-shadow: 10px 10px 0 rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #FFB7C5;
+      padding-bottom: 10px;
+    }
+    .shop-header h2 { margin: 0; font-size: 16px; color: #FFD700; }
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.3);
+      padding: 10px;
+      border: 2px solid #555;
+    }
+    .shop-item div { display: flex; flex-direction: column; gap: 5px; }
+    .shop-item strong { font-size: 10px; color: #FFD700; }
+    .shop-item p { font-size: 8px; margin: 0; color: #ccc; line-height: 1.4; }
+    .shop-actions { display: flex; gap: 5px; align-items: center; }
+    .btn-small { padding: 8px; font-size: 10px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #status {
+      font-size: 14px;
+      color: #FFF;
+      text-align: center;
+      position: absolute;
+      width: 100%;
+      top: 80px;
+      z-index: 10;
+      text-shadow: var(--text-shadow);
+      pointer-events: none;
+      transition: all 0.3s;
+    }
+
+    .btn {
+      pointer-events: auto;
+      background: #ff9eaf;
+      border: 4px solid #fff;
+      padding: 10px 15px;
+      color: white;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+      transition: transform 0.1s;
+    }
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #000;
+    }
+    .btn:hover {
+      background: #ffb7c5;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* Interior */
+    body.indoor-mode #clouds,
+    body.indoor-mode #skyline,
+    body.indoor-mode #stores,
+    body.indoor-mode .tree,
+    body.indoor-mode #grass,
+    body.indoor-mode .animal-move,
+    body.indoor-mode #house-el {
+      display: none !important;
+    }
+    body.indoor-mode {
+      background: #E8D3A7 !important;
+    }
+    .interior-el {
+      display: none;
+    }
+    body.indoor-mode .interior-el {
+      display: block;
+    }
+    #wallpaper {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 65%;
+      background: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,0,0,0.05) 40px, rgba(0,0,0,0.05) 80px);
+      z-index: 0;
+    }
+    #wood-floor {
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 35%;
+      background: #BA8A59;
+      border-top: 8px solid #8B5A2B;
+      z-index: 0;
+    }
+    #couch {
+      position: absolute;
+      bottom: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+    #fireplace {
+      position: absolute;
+      bottom: 30%;
+      left: 15%;
+      z-index: 1;
+    }
+    #exit-btn {
+      position: absolute;
+      top: 80px;
+      right: 20px;
+      z-index: 20;
+    }
+
+    /* Pet */
+    #pet-container {
+      position: absolute;
+      bottom: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    
+    #pet-container:hover {
+      filter: brightness(1.1);
+    }
+
+    @keyframes jump {
+      0% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-30px) scaleY(1.1); }
+      100% { transform: translateX(-50%) translateY(0); }
+    }
+
+    @keyframes hatchShake {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(-50%) rotate(-10deg); }
+      50% { transform: translateX(-50%) rotate(10deg); }
+      75% { transform: translateX(-50%) rotate(-5deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+
+    .jump {
+      animation: jump 0.3s ease-out;
+    }
+    .shake {
+      animation: hatchShake 0.4s ease-in-out;
+    }
+
+    /* Money text popup animation */
+    .money-popup {
+      position: absolute;
+      color: #FFD700;
+      font-size: 16px;
+      text-shadow: 2px 2px 0 #000;
+      pointer-events: none;
+      animation: popup 1s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes popup {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+    }
+
+    /* Heart animation */
+    .heart {
+      position: absolute;
+      color: #FF69B4;
+      font-size: 24px;
+      pointer-events: none;
+      animation: floatUp 1.5s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Background Environment -->
+  <div id="clouds"></div>
+  <div id="skyline" style="position:absolute; bottom:35%; width:100%; z-index:0; display:flex; justify-content:space-around; align-items:flex-end; pointer-events:none; opacity:0.7;"></div>
+  <div id="stores" style="position:absolute; bottom:35%; width:100%; z-index:1; display:flex; justify-content:space-evenly; align-items:flex-end; pointer-events:none;"></div>
+  <div class="tree" style="left: 5%;" id="tree1"></div>
+  <div class="tree" style="right: 5%;" id="tree2"></div>
+  <div id="grass"></div>
+
+  <!-- Interior Elements -->
+  <div id="wallpaper" class="interior-el"></div>
+  <div id="wood-floor" class="interior-el"></div>
+  <div id="fireplace" class="interior-el"></div>
+  <div id="couch" class="interior-el"></div>
+  <button id="exit-btn" class="btn btn-small interior-el">Go Outside</button>
+
+  <!-- UI -->
+  <div id="ui">
+    <div id="left-ui">
+      <div id="money">Money: $0</div>
+      <div id="multiplier-text" style="color:#FFD700; font-size:10px; margin-bottom: 5px;"></div>
+      <button id="feed-btn" class="btn hidden">Feed ($10)</button>
+      <button id="rebirth-btn" class="btn hidden" style="background:#8B00FF; border-color:#E0B0FF; margin-top: 10px;">Rebirth</button>
+    </div>
+    <div id="right-ui">
+      <button id="account-btn" class="btn">Account</button>
+      <div style="display: flex; gap: 10px;">
+        <button id="shop-btn" class="btn hidden">Shop</button>
+        <button id="skins-btn" class="btn hidden">Skins</button>
+      </div>
+    </div>
+  </div>
+  <div id="status">Click the egg to hatch!</div>
+
+  <!-- Shop Modal -->
+  <div id="shop-modal" class="hidden">
+    <div class="shop-header">
+      <h2>Duck Shop</h2>
+      <button id="close-shop" class="btn btn-small">X</button>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Auto Clicker</strong>
+        <p>Clicks automatically! (5 CPS)</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-auto" class="btn btn-small">Buy ($50)</button>
+        <button id="upg-auto" class="btn btn-small hidden">[+] $100</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Stronger Clicks</strong>
+        <p>Get more money per click.</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-click" class="btn btn-small">Upgrade ($20)</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Duck House</strong>
+        <p>A cozy pixel home.</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-house" class="btn btn-small">Buy ($250)</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Diamond Bread</strong>
+        <p>+100 CPS, +50/Click.</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-diamond" class="btn btn-small">Buy ($10000)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skins Modal -->
+  <div id="skins-modal" class="hidden">
+    <div class="shop-header">
+      <h2>Skins</h2>
+      <button id="close-skins" class="btn btn-small">X</button>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Default Duck</strong>
+        <p>Your trusty yellow friend. (x1 Mult)</p>
+      </div>
+      <div class="shop-actions">
+        <button id="equip-default" class="btn btn-small" disabled>Equipped</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Golden Duck</strong>
+        <p>Shiny! (x5 Mult)</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-golden" class="btn btn-small">Buy ($50000)</button>
+        <button id="equip-golden" class="btn btn-small hidden">Equip</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Ninja Duck</strong>
+        <p>Silent but deadly. (x15 Mult)</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-ninja" class="btn btn-small">Buy ($250000)</button>
+        <button id="equip-ninja" class="btn btn-small hidden">Equip</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <div>
+        <strong>Galaxy Duck</strong>
+        <p>Out of this world. (x50 Mult)</p>
+      </div>
+      <div class="shop-actions">
+        <button id="buy-galaxy" class="btn btn-small">Buy ($1000000)</button>
+        <button id="equip-galaxy" class="btn btn-small hidden">Equip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="account-modal" class="hidden">
+    <div class="shop-header">
+      <h2>Account & Save</h2>
+      <button id="close-account" class="btn btn-small">X</button>
+    </div>
+    <div id="account-logged-out">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="text" id="acc-user" placeholder="Username" style="padding:5px; font-family: inherit; font-size: 10px;">
+        <input type="password" id="acc-pass" placeholder="Password" style="padding:5px; font-family: inherit; font-size: 10px;">
+        <div class="shop-actions" style="justify-content: space-between;">
+          <button id="acc-login" class="btn btn-small">Login</button>
+          <button id="acc-signup" class="btn btn-small">Sign Up</button>
+        </div>
+      </div>
+      <p id="acc-msg" style="font-size: 10px; color: #FFD700; text-align: center; margin-top: 10px;"></p>
+    </div>
+    <div id="account-logged-in" class="hidden">
+      <p style="font-size: 12px; text-align: center;">Welcome, <span id="current-username" style="color: #FFD700;"></span>!</p>
+      <div class="shop-actions" style="justify-content: center; gap: 10px; margin-top: 10px;">
+        <button id="acc-save" class="btn btn-small">Save Game</button>
+        <button id="acc-load" class="btn btn-small">Load Game</button>
+      </div>
+      <div class="shop-actions" style="justify-content: center; margin-top: 10px;">
+        <button id="acc-logout" class="btn btn-small" style="background: #A0522D; border-color: #8B3A3A;">Logout</button>
+      </div>
+      <p id="acc-msg-in" style="font-size: 10px; color: #FFD700; text-align: center; margin-top: 10px;"></p>
+    </div>
+  </div>
+
+  <!-- Pet -->
+  <div id="pet-container">
+    <div id="pet"></div>
+  </div>
+
+  <script>
+    // ASMR Audio Logic
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    function playPop() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.06);
+    }
+
+    function playMunch() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      for(let i=0; i<3; i++) {
+        setTimeout(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(400 + Math.random()*200, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.1);
+        }, i * 150);
+      }
+    }
+
+    let fireNode = null;
+    let popInterval = null;
+
+    function startFireSound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (fireNode) return;
+      
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + (0.02 * white)) / 1.02; // Brown noise
+        lastOut = output[i];
+        output[i] *= 3.5;
+      }
+      
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuffer;
+      noiseSrc.loop = true;
+      
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 400; // Low rumble
+      
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.5;
+      
+      noiseSrc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      noiseSrc.start();
+      fireNode = { src: noiseSrc, gain: gain };
+      
+      popInterval = setInterval(() => {
+        if (Math.random() > 0.3) {
+          const osc = audioCtx.createOscillator();
+          const popGain = audioCtx.createGain();
+          const popFilter = audioCtx.createBiquadFilter();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(Math.random() * 2000 + 1000, audioCtx.currentTime);
+          popFilter.type = 'highpass';
+          popFilter.frequency.value = 1000;
+          popGain.gain.setValueAtTime(0, audioCtx.currentTime);
+          popGain.gain.linearRampToValueAtTime(0.1 * Math.random(), audioCtx.currentTime + 0.01);
+          popGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+          osc.connect(popFilter);
+          popFilter.connect(popGain);
+          popGain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.06);
+        }
+      }, 150);
+    }
+
+    function stopFireSound() {
+      if (fireNode) {
+        fireNode.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+        setTimeout(() => { if (fireNode) fireNode.src.stop(); fireNode = null; }, 1000);
+      }
+      if (popInterval) {
+        clearInterval(popInterval);
+        popInterval = null;
+      }
+    }
+
+    // Asset Data (16x16 pixel art)
+    const palettes = {
+      'b': '#222222', // Outline black
+      'w': '#FFFFFF', // White
+      's': '#E8E8E8', // Light gray
+      'p': '#FFB6C1', // Pink spot
+      'P': '#FFDDE6', // Duck blush
+      'y': '#FFD060', // Light orange/yellow
+      'o': '#FCA025', // Orange
+      'e': '#000000', // Eye
+      'g': '#5c4033', // Trunk
+      'l': '#ffb7c5', // Blossom light
+      'd': '#ff9eaf', // Blossom dark
+      'c': '#FFFFFF', // Cloud
+      'B': '#2C3E50', // Skyscraper body
+      'S': '#F4D03F', // Skyscraper window
+      'C': '#95A5A6', // Store body
+      'A': '#E74C3C', // Awning red
+      'W': '#3498DB', // Store window
+      'D': '#5c4033', // Door
+      'E': '#4A4A4A', // Eagle dark grey back
+      'h': '#FFFFFF', // Eagle white head
+      'k': '#1A1A1A', // Black detail
+      'Y': '#FFD700', // Yellow beak
+      'U': '#FDF5E6', // Cream underbelly
+      'M': '#594A42', // Dark brown back
+      'L': '#78665B', // Light brown stripe
+      'X': '#998C85', // Belly shadow
+      'V': '#9E9E9E', // Eagle light grey tail
+      'R': '#8C3A2A', // House roof light
+      'O': '#5C2C16', // House roof dark
+      'T': '#D8AE84', // House wall light
+      't': '#C49266', // House wall dark
+      'H': '#C49A76', // House chimney
+      'I': '#A68A72', // House chimney top
+      'J': '#6E3824', // House window/door frame
+      '1': '#FCD036', // House window yellow
+      '2': '#F4A432', // House window orange
+      'K': '#74749C', // House doorknob
+      'F': '#7A7264', // House foundation
+      '3': '#D0763C', // Couch base
+      '4': '#A0522D', // Couch shadow
+      '5': '#8B3A3A', // Fireplace brick
+      '6': '#3A1F1F', // Fireplace dark
+      '7': '#FF8C00', // Fire orange
+      '8': '#FFDF00', // Gold body
+      '9': '#FFB300', // Gold dark
+      'a': '#111111', // Ninja body
+      'z': '#333333', // Ninja dark
+      'v': '#FF0000', // Ninja headband
+      'u': '#9400D3', // Galaxy purple
+      'x': '#4B0082', // Galaxy dark
+      'i': '#00FFFF'  // Galaxy stars
+    };
+
+    const eggPixels = [
+      "      bbbb      ",
+      "     bwwwwb     ",
+      "    bwwwwwwb    ",
+      "   bwwwwwwwwb   ",
+      "  bwwppwwwwwb   ",
+      "  bwwppwwwwwb   ",
+      " bwwwwwwwwwwwb  ",
+      " bwwwwwppwwwwb  ",
+      " bwwwwwppwwwwb  ",
+      " bwwwwwwwwwwwb  ",
+      "  bwwpwwwwwwb   ",
+      "  bwwwwwwwwwb   ",
+      "   bwwwwwwwwb   ",
+      "    bwwwwwwb    ",
+      "     bbbbbb     ",
+      "                "
+    ];
+
+    const duckPixels = [
+      "        wwwww          ",
+      "      wwwwwwwww        ",
+      "     wwwwwwwwwww       ",
+      "    wwwwwwwwwwww       ",
+      "    wwwwwweewwww       ",
+      "   yyyoowwwwPPww       ",
+      "  yyyyyowwwwwwww       ",
+      "  yyyooowwwwwwww       ",
+      "   yyowwwwwwwwww       ",
+      "     wwwwwwwww         ",
+      "    wwwwwwwwwww     w  ",
+      "   wwwwwwsssssss   ww  ",
+      "  wwwwwwwssssssss www  ",
+      " wwwwwwwwsssssssswwww  ",
+      " wwwwwwwwwssssssswwww  ",
+      " wwwwwwwwwwwsssswwwww  ",
+      " wwwwwwwwwwwwwwwwwww   ",
+      "  wwwwwwwwwwwwwwwww    ",
+      "  wwwwwwwwwwwwwwwww    ",
+      "   wwwwwwwwwwwww       ",
+      "     oo     oo         ",
+      "    oooo   oooo        ",
+      "   ooooo  ooooo        "
+    ];
+
+    const goldenDuckPixels = [
+      "        88888          ",
+      "      888888888        ",
+      "     88888888888       ",
+      "    888888888888       ",
+      "    888888ee8888       ",
+      "   yyyoo88889988       ",
+      "  yyyyyo88888888       ",
+      "  yyyooo88888888       ",
+      "   yyo8888888888       ",
+      "     888888888         ",
+      "    88888888888     8  ",
+      "   8888889999999   88  ",
+      "  888888899999999 888  ",
+      " 88888888999999998888  ",
+      " 88888888899999998888  ",
+      " 88888888888999988888  ",
+      " 8888888888888888888   ",
+      "  88888888888888888    ",
+      "  88888888888888888    ",
+      "   8888888888888       ",
+      "     oo     oo         ",
+      "    oooo   oooo        ",
+      "   ooooo  ooooo        "
+    ];
+
+    const ninjaDuckPixels = [
+      "        aaaaa          ",
+      "      aaaaaaaaa        ",
+      "     aaaaaaaaaaa       ",
+      "    aaaavvvvaaaa       ",
+      "    aaaaaaeeaaaa       ",
+      "   yyyooaaaaaAaa       ",
+      "  yyyyyoaaaaaaaa       ",
+      "  yyyoooaaaaaaaa       ",
+      "   yyoaaaaaaaaaa       ",
+      "     aaaaaaaaa         ",
+      "    aaaaaaaaaaa     a  ",
+      "   aaaaaazzzzzzz   aa  ",
+      "  aaaaaaazzzzzzzz aaa  ",
+      " aaaaaaaazzzzzzzzaaaa  ",
+      " aaaaaaaaazzzzzzzaaaa  ",
+      " aaaaaaaaaaazzzaaaaaa  ",
+      " aaaaaaaaaaaaaaaaaaa   ",
+      "  aaaaaaaaaaaaaaaaa    ",
+      "  aaaaaaaaaaaaaaaaa    ",
+      "   aaaaaaaaaaaaa       ",
+      "     oo     oo         ",
+      "    oooo   oooo        ",
+      "   ooooo  ooooo        "
+    ];
+
+    const galaxyDuckPixels = [
+      "        uuuuu          ",
+      "      uuuuiuuuu        ",
+      "     uuuxuuuuuxu       ",
+      "    uiuxuuuuuxuu       ",
+      "    uuuuuueeuuuu       ",
+      "   yyyoouuuuPPuu       ",
+      "  yyyyyouuuiuuuu       ",
+      "  yyyooouuuuuuxu       ",
+      "   yyouuxuuuuiuu       ",
+      "     uuuuuuuuu         ",
+      "    uiuuuuuuuuu     u  ",
+      "   uuuuuuxxxixxx   uu  ",
+      "  uuuuuuxxxxxxxix uuu  ",
+      " uuuuuiuxxxxxxxxuuuuu  ",
+      " uuuxuuuuuxxxxxxxuuuu  ",
+      " uuuuuuuuuuuxxxuuuuuu  ",
+      " uuiuuuuuuuuuuuuxuuu   ",
+      "  uuuuuxuuuuuiuuuuu    ",
+      "  uuuuuxuuuuuiuuuuu    ",
+      "   uuuuuuuuuuuuu       ",
+      "     oo     oo         ",
+      "    oooo   oooo        ",
+      "   ooooo  ooooo        "
+    ];
+
+    const treePixels = [
+      "      llll      ",
+      "    llddddll    ",
+      "   llllllllll   ",
+      "  llddddddddll  ",
+      "  llllllllllll  ",
+      "  llddddddddll  ",
+      "   llllllllll   ",
+      "    llddddll    ",
+      "      gggg      ",
+      "      gggg      ",
+      "      gggg      ",
+      "      gggg      ",
+      "     gggggg     ",
+      "    gggggggg    ",
+      "                ",
+      "                "
+    ];
+
+    const cloudPixels = [
+      "                ",
+      "                ",
+      "      cccc      ",
+      "    cccccccc    ",
+      "  cccccccccccc  ",
+      " cccccccccccccc ",
+      "cccccccccccccccc",
+      "cccccccccccccccc",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ];
+
+    const eaglePixels = [
+      "                                             k",
+      "                                           kkk",
+      "                                        k  kkk",
+      "                                      kkk  kkk",
+      "                                    kkkkk  kkk",
+      "                                  kkkkkkk  kkk",
+      "                                kkkkkkkkk  kk ",
+      "                              kkEkkkkkkkk  k  ",
+      "                            kkEEEkkkkkkkkk    ",
+      "                          kkEEEEEkkkkkkkk     ",
+      "                        kkEEEEEEEkkkkkkk      ",
+      "                      kkEEEEEEEEEkkkkk        ",
+      "                    kkEEEEEEEEEEEkkkk         ",
+      "k                 kkEEEEEEEEEEEEEkkk          ",
+      "kkk             hhhhEEEEEEEEEEEEEkk           ",
+      "  kkkk        hhhhhkkEEEEEEEEEEEEk            ",
+      "    kkkkk   hhhhhekEEEEEEEEEEEEEkk            ",
+      "      kkkkk YhhhhkkkkkkkkEEEEEEEEE  VVV       ",
+      "        kkk YYhhhhkkkkkkkkkEEEEEEE VVVVV      ",
+      "          k YY    kkkkkkkkkkEEEEEEVVVVVVV     ",
+      "                    Y kkkkkkEEEEEEVVVVVVV     ",
+      "                        kkkEEEVVVVVVV         "
+    ];
+
+    const goosePixels = [
+      "          kkkk            ",
+      "        kkkwwkk           ",
+      "     kkkkkkwwkk           ",
+      "     kk   kkkk            ",
+      "          kkk             ",
+      "          kkk             ",
+      "         kkk              ",
+      "         kkk              ",
+      "        kkkk              ",
+      "       Ukkkk LMMMMM       ",
+      "      UUkkkkLLMLMMMM      ",
+      "     UUULMLLLMMLMMMMk     ",
+      "     UUULLMLLLMMLMMMMkk   ",
+      "    UUUULLLMLLLMMLMMMkkk  ",
+      "    UUUULLLLMLLLMMLMkkkkk ",
+      "    UUUUUUULLLLLMMMkkkkkk ",
+      "     UUUUUUXXXXX   kkkk   ",
+      "      UUUUUXXXXX          ",
+      "           k   k          ",
+      "           k   k          ",
+      "           k   k          ",
+      "           k   k          ",
+      "          kk   kk         ",
+      "         kkk   kkk        "
+    ];
+
+    const skyscraperPixels = [
+      "   BBBB   ",
+      " BBBBBBBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB ",
+      " BSBSBSBB ",
+      " BBBBBBBB "
+    ];
+
+    const storePixels = [
+      "                    ",
+      "      AAAAAAAA      ",
+      "     AAAAAAAAAA     ",
+      "    A A A A A A A   ",
+      "    CCCCCCCCCCCCC   ",
+      "    CCWWCCCWWCCCC   ",
+      "    CCWWCCCWWCCCC   ",
+      "    CCCCCCCCDDCCC   ",
+      "    CCCCCCCCDDCCC   ",
+      "    CCCCCCCCDDCCC   "
+    ];
+
+    const housePixels = [
+      "             IIIII ",
+      "         O    HH   ",
+      "        ROR   HH   ",
+      "       RTtTR  HH   ",
+      "      RTtOtTR HH   ",
+      "     RTttOttTRHH   ",
+      "    RTttOOOttTR    ",
+      "   RTttOtOtOttTR   ",
+      "  RTTtOOtTtOOtTTR  ",
+      " RRRRRRRRRRRRRRRRR ",
+      "  TTTTTTTTTTTTTTT  ",
+      "  ttttttttttttttt  ",
+      "  TJJJJJJJTTJJJJT  ",
+      "  tJ11J11JttJDDJt  ",
+      "  TJ11J11JTTJJJJT  ",
+      "  tJJJJJJJttJDDJt  ",
+      "  TJ22J22JTTJJJJT  ",
+      "  tJ22J22JttJDDJt  ",
+      "  TJJJJJJJtKJJJJT  ",
+      "  FFFFFFFFFFFFFFF  "
+    ];
+
+    const couchPixels = [
+      "        bbbbbbbbbbbb        ",
+      "      bb333333333333bb      ",
+      "     bb33333333333333bb     ",
+      "    bb3333333333333333bb    ",
+      "   bb333333333333333333bb   ",
+      "   bb333333333333333333bb   ",
+      "  bbbbbb333333333333bbbbbb  ",
+      " bb3333bb3333333333bb3333bb ",
+      "bb333333bb33333333bb333333bb",
+      "bb333333bb33333333bb333333bb",
+      "bb333333bb44444444bb333333bb",
+      " bb3333bbbbbbbbbbbbbb3333bb ",
+      "  bbbbbbbbbbbbbbbbbbbbbbbb  ",
+      "    bb                bb    ",
+      "    bb                bb    "
+    ];
+
+    const fireplacePixels = [
+      "     bbbbbbbbbbbb     ",
+      "    bb5555555555bb    ",
+      "    bb5555555555bb    ",
+      "  bbbbbbbbbbbbbbbbbb  ",
+      "  b5555555555555555b  ",
+      "  b5555555555555555b  ",
+      "  b555bbbbbbbbbb555b  ",
+      "  b55bb66666666bb55b  ",
+      "  b55b6666666666b55b  ",
+      "  b55b6666666666b55b  ",
+      "  b55b6666776666b55b  ",
+      "  b55b6667777666b55b  ",
+      "  b55b6677y77766b55b  ",
+      "  b55b677yyy7776b55b  ",
+      "  b55b677yyy7776b55b  ",
+      "  b55b6677y77666b55b  ",
+      "  b55bbbbbbbbbbbb55b  ",
+      "  bbbbbbbbbbbbbbbbbb  ",
+      "  b5555555555555555b  ",
+      "  bbbbbbbbbbbbbbbbbb  "
+    ];
+
+    function renderSVG(pixels, scale=1, dropShadow=false) {
+      let height = pixels.length;
+      let width = pixels[0].length;
+      let filter = dropShadow ? 'filter="drop-shadow(2px 4px 0px rgba(0,0,0,0.3))"' : '';
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width*scale}" height="${height*scale}" shape-rendering="crispEdges" ${filter}>`;
+      for(let y=0; y<height; y++){
+        for(let x=0; x<width; x++){
+          let char = pixels[y][x];
+          if(char !== ' ' && palettes[char]){
+            svg += `<rect x="${x}" y="${y}" width="1" height="1" fill="${palettes[char]}"/>`;
+          }
+        }
+      }
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // Initialize environment
+    document.getElementById('tree1').innerHTML = renderSVG(treePixels, 12);
+    document.getElementById('tree2').innerHTML = renderSVG(treePixels, 12);
+
+    const skyline = document.getElementById('skyline');
+    for(let i=0; i<10; i++){
+      let sky = document.createElement('div');
+      sky.innerHTML = renderSVG(skyscraperPixels, Math.floor(Math.random()*3)+10);
+      skyline.appendChild(sky);
+    }
+
+    const stores = document.getElementById('stores');
+    for(let i=0; i<4; i++){
+      let st = document.createElement('div');
+      st.innerHTML = renderSVG(storePixels, 8);
+      stores.appendChild(st);
+    }
+
+    const cloudsContainer = document.getElementById('clouds');
+    for(let i=0; i<5; i++){
+      let cloud = document.createElement('div');
+      cloud.className = 'cloud';
+      cloud.style.top = Math.random() * 30 + '%';
+      cloud.style.animationDuration = (Math.random() * 20 + 20) + 's';
+      cloud.style.animationDelay = '-' + (Math.random() * 40) + 's';
+      cloud.innerHTML = renderSVG(cloudPixels, Math.floor(Math.random() * 4) + 6);
+      cloudsContainer.appendChild(cloud);
+    }
+
+    // Game Logic
+    let money = 0;
+    let stage = 'egg';
+    let clicks = 0;
+    const HATCH_CLICKS = 10;
+    let duckScale = 8; // Starting size
+
+    let feedCost = 10;
+    let rebirths = 0;
+    let moneyPerClick = 1;
+    let autoClickerOwned = false;
+    let autoClickerCPS = 5;
+    let autoClickerCost = 100;
+    let clickUpgradeCost = 20;
+
+    let currentSkinName = 'default';
+    let currentSkinPixels = duckPixels;
+    let skinMultiplier = 1;
+    let goldenOwned = false;
+    let ninjaOwned = false;
+    let galaxyOwned = false;
+
+    function getMultiplier() {
+      let duckMult = Math.max(1, Math.floor(duckScale - 7));
+      let rebirthMult = 1 + rebirths;
+      return duckMult * rebirthMult * skinMultiplier;
+    }
+    
+    function updateMultiplierText() {
+      if(stage === 'egg') {
+        document.getElementById('multiplier-text').innerText = '';
+      } else {
+        document.getElementById('multiplier-text').innerText = `Multiplier: x${getMultiplier()}`;
+      }
+    }
+
+    const petContainer = document.getElementById('pet-container');
+    const petEl = document.getElementById('pet');
+    const moneyEl = document.getElementById('money');
+    const statusEl = document.getElementById('status');
+    const feedBtn = document.getElementById('feed-btn');
+    
+    // Shop Elements
+    const shopBtn = document.getElementById('shop-btn');
+    const skinsBtn = document.getElementById('skins-btn');
+    const shopModal = document.getElementById('shop-modal');
+    const closeShopBtn = document.getElementById('close-shop');
+    const buyAutoBtn = document.getElementById('buy-auto');
+    const upgAutoBtn = document.getElementById('upg-auto');
+    const buyClickBtn = document.getElementById('buy-click');
+    const buyHouseBtn = document.getElementById('buy-house');
+
+    const accountBtn = document.getElementById('account-btn');
+    const accountModal = document.getElementById('account-modal');
+    const closeAccountBtn = document.getElementById('close-account');
+    const accLoggedOut = document.getElementById('account-logged-out');
+    const accLoggedIn = document.getElementById('account-logged-in');
+
+    // Init interior graphics
+    document.getElementById('couch').innerHTML = renderSVG(couchPixels, 14);
+    document.getElementById('fireplace').innerHTML = renderSVG(fireplacePixels, 10);
+
+    shopBtn.addEventListener('click', () => shopModal.classList.remove('hidden'));
+    closeShopBtn.addEventListener('click', () => shopModal.classList.add('hidden'));
+
+    // Init egg
+    petEl.innerHTML = renderSVG(eggPixels, duckScale, true);
+
+    function spawnPopup(text, x, y, isHeart=false) {
+      const popup = document.createElement('div');
+      if (isHeart) {
+        popup.className = 'heart';
+        popup.innerHTML = '❤️';
+      } else {
+        popup.className = 'money-popup';
+        popup.innerText = text;
+      }
+      popup.style.left = x + 'px';
+      popup.style.top = y + 'px';
+      document.body.appendChild(popup);
+      setTimeout(() => popup.remove(), 1500);
+    }
+
+    let lastClickTime = 0;
+    let clickSpamCount = 0;
+    let clickSuspended = false;
+
+    petContainer.addEventListener('click', (e) => {
+      // Anti-Cheat: Script injection block
+      if (!e.isTrusted) return;
+
+      // Anti-Cheat: Fast clicker block
+      let now = performance.now();
+      let timeDiff = now - lastClickTime;
+      lastClickTime = now;
+
+      if (timeDiff < 50) { // faster than 20 clicks per second
+        clickSpamCount++;
+      } else {
+        clickSpamCount = Math.max(0, clickSpamCount - 1);
+      }
+
+      if (clickSpamCount > 10) {
+        if (!clickSuspended) {
+          clickSuspended = true;
+          statusEl.innerText = "🚨 AUTO-CLICKER DETECTED! Banned for 5s! 🚨";
+          statusEl.style.color = 'red';
+          setTimeout(() => {
+            clickSuspended = false;
+            clickSpamCount = 0;
+            statusEl.innerText = 'Click the duck for money!';
+            statusEl.style.color = '#FFF';
+          }, 5000);
+        }
+      }
+
+      if (clickSuspended) return;
+
+      // Animation & ASMR
+      playPop();
+      petContainer.classList.remove('jump', 'shake');
+      void petContainer.offsetWidth; // trigger reflow
+      
+      if(stage === 'egg') {
+        clicks++;
+        petContainer.classList.add('shake');
+        
+        let progress = Math.floor((clicks / HATCH_CLICKS) * 100);
+        statusEl.innerText = `Hatching... ${progress}%`;
+        
+        if(clicks >= HATCH_CLICKS) {
+          stage = 'duck';
+          petEl.innerHTML = renderSVG(currentSkinPixels, duckScale, true);
+          statusEl.innerText = 'Yay! A baby duck hatched!';
+          feedBtn.classList.remove('hidden');
+          shopBtn.classList.remove('hidden');
+          skinsBtn.classList.remove('hidden');
+          setTimeout(() => statusEl.innerText = 'Click the duck for money!', 3000);
+        }
+      } 
+      else if(stage === 'duck') {
+        petContainer.classList.add('jump');
+        let earned = moneyPerClick * getMultiplier();
+        money += earned;
+        moneyEl.innerText = `Money: $${money}`;
+        
+        // Spawn money text
+        const rect = petContainer.getBoundingClientRect();
+        const x = e.clientX || rect.left + rect.width / 2;
+        const y = e.clientY || rect.top;
+        spawnPopup(`+$${earned}`, x - 10, y - 20);
+      }
+    });
+
+    feedBtn.addEventListener('click', () => {
+      if(money >= feedCost) {
+        money -= feedCost;
+        moneyEl.innerText = `Money: $${money}`;
+        playMunch();
+        
+        // Increase cost
+        feedCost = Math.floor(feedCost * 1.3);
+        feedBtn.innerText = `Feed ($${feedCost})`;
+        
+        // Make duck jump and spawn hearts
+        petContainer.classList.remove('jump');
+        void petContainer.offsetWidth;
+        petContainer.classList.add('jump');
+        
+        const rect = petContainer.getBoundingClientRect();
+        spawnPopup('', rect.left + rect.width/2 - 10, rect.top, true);
+        
+        statusEl.innerText = 'Yummy! The duck grew!';
+        
+        // Grow the duck up to max size
+        if(duckScale < 20) {
+          duckScale += 0.5;
+          petEl.innerHTML = renderSVG(currentSkinPixels, duckScale, true);
+          updateMultiplierText();
+        }
+        
+        if(duckScale >= 20) {
+           document.getElementById('rebirth-btn').classList.remove('hidden');
+        }
+        
+        setTimeout(() => {
+          if(statusEl.innerText === 'Yummy! The duck grew!') {
+            statusEl.innerText = 'Click the duck for money!';
+          }
+        }, 2000);
+      } else {
+        statusEl.innerText = `Not enough money! Need $${feedCost}`;
+        setTimeout(() => {
+          statusEl.innerText = 'Click the duck for money!';
+        }, 2000);
+      }
+    });
+
+    document.getElementById('rebirth-btn').addEventListener('click', () => {
+       rebirths++;
+       money = 0;
+       stage = 'egg';
+       clicks = 0;
+       duckScale = 8;
+       feedCost = 10;
+       
+       moneyEl.innerText = `Money: $0`;
+       feedBtn.innerText = `Feed ($10)`;
+       feedBtn.classList.add('hidden');
+       document.getElementById('rebirth-btn').classList.add('hidden');
+       shopBtn.classList.add('hidden');
+       skinsBtn.classList.add('hidden');
+       
+       updateMultiplierText();
+       statusEl.innerText = `Rebirth #${rebirths}! Click the egg to hatch!`;
+       
+       // Force duck out of house if inside
+       document.body.classList.remove('indoor-mode');
+       petContainer.style.bottom = '25%';
+       petContainer.style.zIndex = '5';
+       stopFireSound();
+       
+       petEl.innerHTML = renderSVG(eggPixels, duckScale, true);
+    });
+
+    // Buy Auto Clicker
+    buyAutoBtn.addEventListener('click', () => {
+      if(!autoClickerOwned && money >= 50) {
+        money -= 50;
+        moneyEl.innerText = `Money: $${money}`;
+        autoClickerOwned = true;
+        buyAutoBtn.innerText = 'Owned';
+        buyAutoBtn.disabled = true;
+        upgAutoBtn.classList.remove('hidden');
+      }
+    });
+
+    // Start auto clicker globally
+    setInterval(() => {
+      if (autoClickerOwned) {
+        let earned = autoClickerCPS * getMultiplier();
+        if (stage === 'duck' && earned > 0) {
+          money += earned;
+          moneyEl.innerText = `Money: $${money}`;
+          petContainer.classList.remove('jump');
+          void petContainer.offsetWidth;
+          petContainer.classList.add('jump');
+        }
+      }
+    }, 1000);
+
+    // Upgrade Auto Clicker
+    upgAutoBtn.addEventListener('click', () => {
+      if(money >= autoClickerCost) {
+        money -= autoClickerCost;
+        autoClickerCPS += 5;
+        autoClickerCost = Math.floor(autoClickerCost * 1.5);
+        moneyEl.innerText = `Money: $${money}`;
+        upgAutoBtn.innerText = `[+] $${autoClickerCost}`;
+        upgAutoBtn.parentElement.previousElementSibling.querySelector('p').innerText = `Clicks automatically! (${autoClickerCPS} CPS)`;
+      }
+    });
+
+    // Buy Click Upgrade
+    buyClickBtn.addEventListener('click', () => {
+      if(money >= clickUpgradeCost) {
+        money -= clickUpgradeCost;
+        moneyPerClick += 1;
+        clickUpgradeCost = Math.floor(clickUpgradeCost * 1.5);
+        moneyEl.innerText = `Money: $${money}`;
+        buyClickBtn.innerText = `Upgrade ($${clickUpgradeCost})`;
+      }
+    });
+
+    const buyDiamondBtn = document.getElementById('buy-diamond');
+    
+    // Buy Diamond Bread
+    buyDiamondBtn.addEventListener('click', () => {
+      if(money >= 10000) {
+        money -= 10000;
+        moneyEl.innerText = `Money: $${money}`;
+        autoClickerCPS += 100;
+        moneyPerClick += 50;
+        buyDiamondBtn.innerText = 'Owned';
+        buyDiamondBtn.disabled = true;
+      }
+    });
+
+    // Buy House
+    buyHouseBtn.addEventListener('click', () => {
+      if(money >= 250) {
+        money -= 250;
+        moneyEl.innerText = `Money: $${money}`;
+        buyHouseBtn.innerText = 'Owned';
+        buyHouseBtn.disabled = true;
+        
+        const house = document.createElement('div');
+        house.id = 'house-el';
+        house.style.position = 'absolute';
+        house.style.bottom = '35%';
+        house.style.left = '20%';
+        house.style.zIndex = '3';
+        house.style.transform = 'translateY(10%)';
+        house.style.cursor = 'pointer';
+        house.innerHTML = renderSVG(housePixels, 12);
+        
+        // Enter house
+        house.addEventListener('click', () => {
+          document.body.classList.add('indoor-mode');
+          petContainer.style.bottom = '35%';
+          petContainer.style.zIndex = '10';
+          startFireSound();
+        });
+        
+        document.body.appendChild(house);
+      }
+    });
+
+    // Exit house
+    document.getElementById('exit-btn').addEventListener('click', () => {
+      document.body.classList.remove('indoor-mode');
+      petContainer.style.bottom = '25%';
+      petContainer.style.zIndex = '5';
+      stopFireSound();
+    });
+
+    const skinsModal = document.getElementById('skins-modal');
+    const closeSkinsBtn = document.getElementById('close-skins');
+    
+    skinsBtn.addEventListener('click', () => skinsModal.classList.remove('hidden'));
+    closeSkinsBtn.addEventListener('click', () => skinsModal.classList.add('hidden'));
+
+    // Account Logic
+    accountBtn.addEventListener('click', () => {
+      accountModal.classList.remove('hidden');
+      document.getElementById('acc-msg').innerText = '';
+      document.getElementById('acc-msg-in').innerText = '';
+    });
+    closeAccountBtn.addEventListener('click', () => accountModal.classList.add('hidden'));
+
+    let currentUser = null;
+
+    function updateAccountUI() {
+      if (currentUser) {
+        accLoggedOut.classList.add('hidden');
+        accLoggedIn.classList.remove('hidden');
+        document.getElementById('current-username').innerText = currentUser;
+      } else {
+        accLoggedOut.classList.remove('hidden');
+        accLoggedIn.classList.add('hidden');
+        document.getElementById('acc-user').value = '';
+        document.getElementById('acc-pass').value = '';
+      }
+    }
+
+    document.getElementById('acc-signup').addEventListener('click', () => {
+      const user = document.getElementById('acc-user').value.trim();
+      const pass = document.getElementById('acc-pass').value.trim();
+      if(!user || !pass) return document.getElementById('acc-msg').innerText = 'Enter user and pass!';
+      
+      const accKey = 'pixelpet_acc_' + user;
+      if (localStorage.getItem(accKey)) {
+        return document.getElementById('acc-msg').innerText = 'User already exists!';
+      }
+      
+      localStorage.setItem(accKey, JSON.stringify({ password: pass, save: null }));
+      document.getElementById('acc-msg').innerText = 'Signed up! Now login.';
+    });
+
+    document.getElementById('acc-login').addEventListener('click', () => {
+      const user = document.getElementById('acc-user').value.trim();
+      const pass = document.getElementById('acc-pass').value.trim();
+      if(!user || !pass) return document.getElementById('acc-msg').innerText = 'Enter user and pass!';
+      
+      const accKey = 'pixelpet_acc_' + user;
+      const accData = localStorage.getItem(accKey);
+      if (!accData) return document.getElementById('acc-msg').innerText = 'User not found!';
+      
+      const parsed = JSON.parse(accData);
+      if (parsed.password !== pass) return document.getElementById('acc-msg').innerText = 'Wrong password!';
+      
+      currentUser = user;
+      updateAccountUI();
+    });
+
+    document.getElementById('acc-logout').addEventListener('click', () => {
+      currentUser = null;
+      updateAccountUI();
+    });
+
+    document.getElementById('acc-save').addEventListener('click', () => {
+      if (!currentUser) return;
+      const accKey = 'pixelpet_acc_' + currentUser;
+      const accData = JSON.parse(localStorage.getItem(accKey));
+      
+      accData.save = {
+        money, stage, clicks, duckScale, feedCost, rebirths,
+        moneyPerClick, autoClickerOwned, autoClickerCPS, autoClickerCost, clickUpgradeCost,
+        currentSkinName, skinMultiplier, goldenOwned, ninjaOwned, galaxyOwned,
+        houseOwned: document.getElementById('buy-house').innerText === 'Owned',
+        diamondOwned: document.getElementById('buy-diamond').innerText === 'Owned'
+      };
+      
+      localStorage.setItem(accKey, JSON.stringify(accData));
+      document.getElementById('acc-msg-in').innerText = 'Game Saved!';
+    });
+
+    document.getElementById('acc-load').addEventListener('click', () => {
+      if (!currentUser) return;
+      const accKey = 'pixelpet_acc_' + currentUser;
+      const accData = JSON.parse(localStorage.getItem(accKey));
+      
+      if (!accData.save) return document.getElementById('acc-msg-in').innerText = 'No save found!';
+      
+      const sv = accData.save;
+      money = sv.money;
+      stage = sv.stage;
+      clicks = sv.clicks;
+      duckScale = sv.duckScale;
+      feedCost = sv.feedCost;
+      rebirths = sv.rebirths || 0;
+      moneyPerClick = sv.moneyPerClick;
+      autoClickerOwned = sv.autoClickerOwned;
+      autoClickerCPS = sv.autoClickerCPS;
+      autoClickerCost = sv.autoClickerCost;
+      clickUpgradeCost = sv.clickUpgradeCost;
+      currentSkinName = sv.currentSkinName;
+      skinMultiplier = sv.skinMultiplier;
+      goldenOwned = sv.goldenOwned;
+      ninjaOwned = sv.ninjaOwned;
+      galaxyOwned = sv.galaxyOwned;
+      
+      moneyEl.innerText = `Money: $${money}`;
+      feedBtn.innerText = `Feed ($${feedCost})`;
+      
+      if (stage === 'duck') {
+        feedBtn.classList.remove('hidden');
+        shopBtn.classList.remove('hidden');
+        skinsBtn.classList.remove('hidden');
+        if (duckScale >= 20) document.getElementById('rebirth-btn').classList.remove('hidden');
+      } else {
+        feedBtn.classList.add('hidden');
+        shopBtn.classList.add('hidden');
+        skinsBtn.classList.add('hidden');
+        document.getElementById('rebirth-btn').classList.add('hidden');
+      }
+      
+      if (autoClickerOwned) {
+        buyAutoBtn.innerText = 'Owned';
+        buyAutoBtn.disabled = true;
+        upgAutoBtn.classList.remove('hidden');
+        upgAutoBtn.innerText = `[+] $${autoClickerCost}`;
+        upgAutoBtn.parentElement.previousElementSibling.querySelector('p').innerText = `Clicks automatically! (${autoClickerCPS} CPS)`;
+      } else {
+        buyAutoBtn.innerText = 'Buy ($50)';
+        buyAutoBtn.disabled = false;
+        upgAutoBtn.classList.add('hidden');
+      }
+      
+      buyClickBtn.innerText = `Upgrade ($${clickUpgradeCost})`;
+      
+      if (sv.diamondOwned) {
+        buyDiamondBtn.innerText = 'Owned';
+        buyDiamondBtn.disabled = true;
+      } else {
+        buyDiamondBtn.innerText = 'Buy ($10000)';
+        buyDiamondBtn.disabled = false;
+      }
+      
+      if (sv.houseOwned && !document.getElementById('house-el')) {
+        buyHouseBtn.innerText = 'Owned';
+        buyHouseBtn.disabled = true;
+        const house = document.createElement('div');
+        house.id = 'house-el';
+        house.style.position = 'absolute';
+        house.style.bottom = '35%';
+        house.style.left = '20%';
+        house.style.zIndex = '3';
+        house.style.transform = 'translateY(10%)';
+        house.style.cursor = 'pointer';
+        house.innerHTML = renderSVG(housePixels, 12);
+        house.addEventListener('click', () => {
+          document.body.classList.add('indoor-mode');
+          petContainer.style.bottom = '35%';
+          petContainer.style.zIndex = '10';
+          startFireSound();
+        });
+        document.body.appendChild(house);
+      } else if (!sv.houseOwned) {
+         buyHouseBtn.innerText = 'Buy ($250)';
+         buyHouseBtn.disabled = false;
+         const existingHouse = document.getElementById('house-el');
+         if(existingHouse) existingHouse.remove();
+      }
+      
+      if (goldenOwned) { document.getElementById('buy-golden').classList.add('hidden'); document.getElementById('equip-golden').classList.remove('hidden'); }
+      if (ninjaOwned) { document.getElementById('buy-ninja').classList.add('hidden'); document.getElementById('equip-ninja').classList.remove('hidden'); }
+      if (galaxyOwned) { document.getElementById('buy-galaxy').classList.add('hidden'); document.getElementById('equip-galaxy').classList.remove('hidden'); }
+      
+      if (currentSkinName === 'golden') currentSkinPixels = goldenDuckPixels;
+      else if (currentSkinName === 'ninja') currentSkinPixels = ninjaDuckPixels;
+      else if (currentSkinName === 'galaxy') currentSkinPixels = galaxyDuckPixels;
+      else currentSkinPixels = duckPixels;
+      
+      updateEquipButtons(currentSkinName);
+      
+      if (stage === 'egg') {
+         petEl.innerHTML = renderSVG(eggPixels, duckScale, true);
+         statusEl.innerText = 'Click the egg to hatch!';
+      } else {
+         petEl.innerHTML = renderSVG(currentSkinPixels, duckScale, true);
+      }
+      
+      updateMultiplierText();
+      
+      document.getElementById('acc-msg-in').innerText = 'Game Loaded!';
+    });
+
+    function updateEquipButtons(equippedId) {
+      ['default', 'golden', 'ninja', 'galaxy'].forEach(id => {
+        const btn = document.getElementById('equip-' + id);
+        if (btn && !btn.classList.contains('hidden')) {
+           btn.innerText = (id === equippedId) ? 'Equipped' : 'Equip';
+           btn.disabled = (id === equippedId);
+        }
+      });
+      if(stage === 'duck') {
+         petEl.innerHTML = renderSVG(currentSkinPixels, duckScale, true);
+      }
+      updateMultiplierText();
+    }
+
+    document.getElementById('equip-default').addEventListener('click', () => {
+       currentSkinName = 'default'; currentSkinPixels = duckPixels; skinMultiplier = 1; updateEquipButtons('default');
+    });
+
+    document.getElementById('buy-golden').addEventListener('click', (e) => {
+      if(money >= 50000) {
+        money -= 50000; moneyEl.innerText = `Money: $${money}`; goldenOwned = true;
+        e.target.classList.add('hidden'); document.getElementById('equip-golden').classList.remove('hidden');
+      }
+    });
+    document.getElementById('equip-golden').addEventListener('click', () => {
+       currentSkinName = 'golden'; currentSkinPixels = goldenDuckPixels; skinMultiplier = 5; updateEquipButtons('golden');
+    });
+
+    document.getElementById('buy-ninja').addEventListener('click', (e) => {
+      if(money >= 250000) {
+        money -= 250000; moneyEl.innerText = `Money: $${money}`; ninjaOwned = true;
+        e.target.classList.add('hidden'); document.getElementById('equip-ninja').classList.remove('hidden');
+      }
+    });
+    document.getElementById('equip-ninja').addEventListener('click', () => {
+       currentSkinName = 'ninja'; currentSkinPixels = ninjaDuckPixels; skinMultiplier = 15; updateEquipButtons('ninja');
+    });
+
+    document.getElementById('buy-galaxy').addEventListener('click', (e) => {
+      if(money >= 1000000) {
+        money -= 1000000; moneyEl.innerText = `Money: $${money}`; galaxyOwned = true;
+        e.target.classList.add('hidden'); document.getElementById('equip-galaxy').classList.remove('hidden');
+      }
+    });
+    document.getElementById('equip-galaxy').addEventListener('click', () => {
+       currentSkinName = 'galaxy'; currentSkinPixels = galaxyDuckPixels; skinMultiplier = 50; updateEquipButtons('galaxy');
+    });
+
+    function spawnEagle() {
+      const eagle = document.createElement('div');
+      eagle.className = 'animal-move';
+      eagle.style.top = (Math.random() * 20 + 5) + '%';
+      eagle.style.zIndex = '5';
+      eagle.style.animationDuration = '12s';
+      eagle.innerHTML = renderSVG(eaglePixels, 5);
+      document.body.appendChild(eagle);
+      setTimeout(() => eagle.remove(), 15000);
+    }
+
+    function spawnGoose() {
+      const goose = document.createElement('div');
+      goose.className = 'animal-move';
+      goose.style.bottom = (Math.random() * 10 + 20) + '%';
+      goose.style.zIndex = '6';
+      goose.style.animationDuration = '25s';
+      goose.innerHTML = renderSVG(goosePixels, 5);
+      document.body.appendChild(goose);
+      setTimeout(() => goose.remove(), 26000);
+    }
+
+    // Spawn every ~1 minute, starting after a short initial delay
+    setTimeout(() => { spawnEagle(); setInterval(spawnEagle, 60000); }, 15000);
+    setTimeout(() => { spawnGoose(); setInterval(spawnGoose, 65000); }, 25000);
+  </script>
+</body>
+</html>
