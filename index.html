@@ -88,7 +88,7 @@
       pointer-events: auto;
     }
 
-    #shop-modal, #skins-modal, #account-modal {
+    #shop-modal, #skins-modal {
       position: absolute;
       top: 50%;
       left: 50%;
@@ -308,10 +308,9 @@
       <div id="money">Money: $0</div>
       <div id="multiplier-text" style="color:#FFD700; font-size:10px; margin-bottom: 5px;"></div>
       <button id="feed-btn" class="btn hidden">Feed ($10)</button>
-      <button id="rebirth-btn" class="btn hidden" style="background:#8B00FF; border-color:#E0B0FF; margin-top: 10px;">Rebirth</button>
+      <button id="rebirth-btn" class="btn hidden" style="background:#8B00FF; border-color:#E0B0FF; margin-top: 10px;">Next World</button>
     </div>
     <div id="right-ui">
-      <button id="account-btn" class="btn">Account</button>
       <div style="display: flex; gap: 10px;">
         <button id="shop-btn" class="btn hidden">Shop</button>
         <button id="skins-btn" class="btn hidden">Skins</button>
@@ -332,8 +331,8 @@
         <p>Clicks automatically! (5 CPS)</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-auto" class="btn btn-small">Buy ($50)</button>
-        <button id="upg-auto" class="btn btn-small hidden">[+] $100</button>
+        <button id="buy-auto" class="btn btn-small">Buy ($500)</button>
+        <button id="upg-auto" class="btn btn-small hidden">[+] $1000</button>
       </div>
     </div>
     <div class="shop-item">
@@ -342,7 +341,7 @@
         <p>Get more money per click.</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-click" class="btn btn-small">Upgrade ($20)</button>
+        <button id="buy-click" class="btn btn-small">Upgrade ($200)</button>
       </div>
     </div>
     <div class="shop-item">
@@ -351,7 +350,7 @@
         <p>A cozy pixel home.</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-house" class="btn btn-small">Buy ($250)</button>
+        <button id="buy-house" class="btn btn-small">Buy ($5000)</button>
       </div>
     </div>
     <div class="shop-item">
@@ -360,7 +359,7 @@
         <p>+100 CPS, +50/Click.</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-diamond" class="btn btn-small">Buy ($10000)</button>
+        <button id="buy-diamond" class="btn btn-small">Buy ($500000)</button>
       </div>
     </div>
   </div>
@@ -386,7 +385,7 @@
         <p>Shiny! (x5 Mult)</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-golden" class="btn btn-small">Buy ($50000)</button>
+        <button id="buy-golden" class="btn btn-small">Buy ($1000000)</button>
         <button id="equip-golden" class="btn btn-small hidden">Equip</button>
       </div>
     </div>
@@ -396,7 +395,7 @@
         <p>Silent but deadly. (x15 Mult)</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-ninja" class="btn btn-small">Buy ($250000)</button>
+        <button id="buy-ninja" class="btn btn-small">Buy ($25000000)</button>
         <button id="equip-ninja" class="btn btn-small hidden">Equip</button>
       </div>
     </div>
@@ -406,41 +405,12 @@
         <p>Out of this world. (x50 Mult)</p>
       </div>
       <div class="shop-actions">
-        <button id="buy-galaxy" class="btn btn-small">Buy ($1000000)</button>
+        <button id="buy-galaxy" class="btn btn-small">Buy ($1000000000)</button>
         <button id="equip-galaxy" class="btn btn-small hidden">Equip</button>
       </div>
     </div>
   </div>
 
-  <!-- Account Modal -->
-  <div id="account-modal" class="hidden">
-    <div class="shop-header">
-      <h2>Account & Save</h2>
-      <button id="close-account" class="btn btn-small">X</button>
-    </div>
-    <div id="account-logged-out">
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <input type="text" id="acc-user" placeholder="Username" style="padding:5px; font-family: inherit; font-size: 10px;">
-        <input type="password" id="acc-pass" placeholder="Password" style="padding:5px; font-family: inherit; font-size: 10px;">
-        <div class="shop-actions" style="justify-content: space-between;">
-          <button id="acc-login" class="btn btn-small">Login</button>
-          <button id="acc-signup" class="btn btn-small">Sign Up</button>
-        </div>
-      </div>
-      <p id="acc-msg" style="font-size: 10px; color: #FFD700; text-align: center; margin-top: 10px;"></p>
-    </div>
-    <div id="account-logged-in" class="hidden">
-      <p style="font-size: 12px; text-align: center;">Welcome, <span id="current-username" style="color: #FFD700;"></span>!</p>
-      <div class="shop-actions" style="justify-content: center; gap: 10px; margin-top: 10px;">
-        <button id="acc-save" class="btn btn-small">Save Game</button>
-        <button id="acc-load" class="btn btn-small">Load Game</button>
-      </div>
-      <div class="shop-actions" style="justify-content: center; margin-top: 10px;">
-        <button id="acc-logout" class="btn btn-small" style="background: #A0522D; border-color: #8B3A3A;">Logout</button>
-      </div>
-      <p id="acc-msg-in" style="font-size: 10px; color: #FFD700; text-align: center; margin-top: 10px;"></p>
-    </div>
-  </div>
 
   <!-- Pet -->
   <div id="pet-container">
@@ -987,8 +957,8 @@
     let moneyPerClick = 1;
     let autoClickerOwned = false;
     let autoClickerCPS = 5;
-    let autoClickerCost = 100;
-    let clickUpgradeCost = 20;
+    let autoClickerCost = 1000;
+    let clickUpgradeCost = 200;
 
     let currentSkinName = 'default';
     let currentSkinPixels = duckPixels;
@@ -997,9 +967,28 @@
     let ninjaOwned = false;
     let galaxyOwned = false;
 
+    const worldColors = [
+      "linear-gradient(to bottom, #4CA1AF, #C4E0E5)", // 0: Normal
+      "linear-gradient(to bottom, #ff7e5f, #feb47b)", // 1: Sunset
+      "linear-gradient(to bottom, #2b5876, #4e4376)", // 2: Night
+      "linear-gradient(to bottom, #ff9a9e, #fecfef)", // 3: Candy
+      "linear-gradient(to bottom, #cb2d3e, #ef473a)", // 4: Lava
+      "linear-gradient(to bottom, #141E30, #243B55)", // 5: Deep Space
+      "linear-gradient(to bottom, #00B4DB, #0083B0)", // 6: Ocean
+      "linear-gradient(to bottom, #C9D6FF, #E2E2E2)", // 7: Heaven
+      "linear-gradient(to bottom, #0F2027, #203A43)", // 8: Void
+      "linear-gradient(to bottom, #000000, #0f9b0f)", // 9: Matrix
+      "linear-gradient(to bottom, #F09819, #EDDE5D)"  // 10: Golden
+    ];
+
+    function applyWorldTheme() {
+      let w = Math.min(rebirths, 10);
+      document.body.style.background = worldColors[w];
+    }
+
     function getMultiplier() {
       let duckMult = Math.max(1, Math.floor(duckScale - 7));
-      let rebirthMult = 1 + rebirths;
+      let rebirthMult = Math.pow(2, rebirths); // Worlds give 2x, 4x, 8x, etc.
       return duckMult * rebirthMult * skinMultiplier;
     }
     
@@ -1027,11 +1016,7 @@
     const buyClickBtn = document.getElementById('buy-click');
     const buyHouseBtn = document.getElementById('buy-house');
 
-    const accountBtn = document.getElementById('account-btn');
-    const accountModal = document.getElementById('account-modal');
-    const closeAccountBtn = document.getElementById('close-account');
-    const accLoggedOut = document.getElementById('account-logged-out');
-    const accLoggedIn = document.getElementById('account-logged-in');
+
 
     // Init interior graphics
     document.getElementById('couch').innerHTML = renderSVG(couchPixels, 14);
@@ -1135,8 +1120,8 @@
         moneyEl.innerText = `Money: $${money}`;
         playMunch();
         
-        // Increase cost
-        feedCost = Math.floor(feedCost * 1.3);
+        // Increase cost (more grindy)
+        feedCost = Math.floor(feedCost * 1.5);
         feedBtn.innerText = `Feed ($${feedCost})`;
         
         // Make duck jump and spawn hearts
@@ -1175,11 +1160,30 @@
 
     document.getElementById('rebirth-btn').addEventListener('click', () => {
        rebirths++;
+       applyWorldTheme();
+       
        money = 0;
        stage = 'egg';
        clicks = 0;
        duckScale = 8;
        feedCost = 10;
+       
+       // Reset upgrades to make it grindy
+       moneyPerClick = 1;
+       autoClickerOwned = false;
+       autoClickerCPS = 5;
+       autoClickerCost = 1000;
+       clickUpgradeCost = 200;
+       
+       // Update UI elements
+       buyAutoBtn.innerText = 'Buy ($500)';
+       buyAutoBtn.disabled = false;
+       upgAutoBtn.classList.add('hidden');
+       buyClickBtn.innerText = `Upgrade ($200)`;
+       
+       if (document.getElementById('buy-diamond').innerText !== 'Owned') {
+           document.getElementById('buy-diamond').innerText = 'Buy ($500000)';
+       }
        
        moneyEl.innerText = `Money: $0`;
        feedBtn.innerText = `Feed ($10)`;
@@ -1189,7 +1193,7 @@
        skinsBtn.classList.add('hidden');
        
        updateMultiplierText();
-       statusEl.innerText = `Rebirth #${rebirths}! Click the egg to hatch!`;
+       statusEl.innerText = `Welcome to World ${rebirths}! Click the egg to hatch!`;
        
        // Force duck out of house if inside
        document.body.classList.remove('indoor-mode');
@@ -1198,12 +1202,13 @@
        stopFireSound();
        
        petEl.innerHTML = renderSVG(eggPixels, duckScale, true);
+       saveGame();
     });
 
     // Buy Auto Clicker
     buyAutoBtn.addEventListener('click', () => {
-      if(!autoClickerOwned && money >= 50) {
-        money -= 50;
+      if(!autoClickerOwned && money >= 500) {
+        money -= 500;
         moneyEl.innerText = `Money: $${money}`;
         autoClickerOwned = true;
         buyAutoBtn.innerText = 'Owned';
@@ -1231,7 +1236,7 @@
       if(money >= autoClickerCost) {
         money -= autoClickerCost;
         autoClickerCPS += 5;
-        autoClickerCost = Math.floor(autoClickerCost * 1.5);
+        autoClickerCost = Math.floor(autoClickerCost * 2.0);
         moneyEl.innerText = `Money: $${money}`;
         upgAutoBtn.innerText = `[+] $${autoClickerCost}`;
         upgAutoBtn.parentElement.previousElementSibling.querySelector('p').innerText = `Clicks automatically! (${autoClickerCPS} CPS)`;
@@ -1243,7 +1248,7 @@
       if(money >= clickUpgradeCost) {
         money -= clickUpgradeCost;
         moneyPerClick += 1;
-        clickUpgradeCost = Math.floor(clickUpgradeCost * 1.5);
+        clickUpgradeCost = Math.floor(clickUpgradeCost * 2.5);
         moneyEl.innerText = `Money: $${money}`;
         buyClickBtn.innerText = `Upgrade ($${clickUpgradeCost})`;
       }
@@ -1253,8 +1258,8 @@
     
     // Buy Diamond Bread
     buyDiamondBtn.addEventListener('click', () => {
-      if(money >= 10000) {
-        money -= 10000;
+      if(money >= 500000) {
+        money -= 500000;
         moneyEl.innerText = `Money: $${money}`;
         autoClickerCPS += 100;
         moneyPerClick += 50;
@@ -1265,8 +1270,8 @@
 
     // Buy House
     buyHouseBtn.addEventListener('click', () => {
-      if(money >= 250) {
-        money -= 250;
+      if(money >= 5000) {
+        money -= 5000;
         moneyEl.innerText = `Money: $${money}`;
         buyHouseBtn.innerText = 'Owned';
         buyHouseBtn.disabled = true;
@@ -1307,89 +1312,23 @@
     skinsBtn.addEventListener('click', () => skinsModal.classList.remove('hidden'));
     closeSkinsBtn.addEventListener('click', () => skinsModal.classList.add('hidden'));
 
-    // Account Logic
-    accountBtn.addEventListener('click', () => {
-      accountModal.classList.remove('hidden');
-      document.getElementById('acc-msg').innerText = '';
-      document.getElementById('acc-msg-in').innerText = '';
-    });
-    closeAccountBtn.addEventListener('click', () => accountModal.classList.add('hidden'));
-
-    let currentUser = null;
-
-    function updateAccountUI() {
-      if (currentUser) {
-        accLoggedOut.classList.add('hidden');
-        accLoggedIn.classList.remove('hidden');
-        document.getElementById('current-username').innerText = currentUser;
-      } else {
-        accLoggedOut.classList.remove('hidden');
-        accLoggedIn.classList.add('hidden');
-        document.getElementById('acc-user').value = '';
-        document.getElementById('acc-pass').value = '';
-      }
-    }
-
-    document.getElementById('acc-signup').addEventListener('click', () => {
-      const user = document.getElementById('acc-user').value.trim();
-      const pass = document.getElementById('acc-pass').value.trim();
-      if(!user || !pass) return document.getElementById('acc-msg').innerText = 'Enter user and pass!';
-      
-      const accKey = 'pixelpet_acc_' + user;
-      if (localStorage.getItem(accKey)) {
-        return document.getElementById('acc-msg').innerText = 'User already exists!';
-      }
-      
-      localStorage.setItem(accKey, JSON.stringify({ password: pass, save: null }));
-      document.getElementById('acc-msg').innerText = 'Signed up! Now login.';
-    });
-
-    document.getElementById('acc-login').addEventListener('click', () => {
-      const user = document.getElementById('acc-user').value.trim();
-      const pass = document.getElementById('acc-pass').value.trim();
-      if(!user || !pass) return document.getElementById('acc-msg').innerText = 'Enter user and pass!';
-      
-      const accKey = 'pixelpet_acc_' + user;
-      const accData = localStorage.getItem(accKey);
-      if (!accData) return document.getElementById('acc-msg').innerText = 'User not found!';
-      
-      const parsed = JSON.parse(accData);
-      if (parsed.password !== pass) return document.getElementById('acc-msg').innerText = 'Wrong password!';
-      
-      currentUser = user;
-      updateAccountUI();
-    });
-
-    document.getElementById('acc-logout').addEventListener('click', () => {
-      currentUser = null;
-      updateAccountUI();
-    });
-
-    document.getElementById('acc-save').addEventListener('click', () => {
-      if (!currentUser) return;
-      const accKey = 'pixelpet_acc_' + currentUser;
-      const accData = JSON.parse(localStorage.getItem(accKey));
-      
-      accData.save = {
+    // Auto Save & Load Logic
+    function saveGame() {
+      const save = {
         money, stage, clicks, duckScale, feedCost, rebirths,
         moneyPerClick, autoClickerOwned, autoClickerCPS, autoClickerCost, clickUpgradeCost,
         currentSkinName, skinMultiplier, goldenOwned, ninjaOwned, galaxyOwned,
         houseOwned: document.getElementById('buy-house').innerText === 'Owned',
         diamondOwned: document.getElementById('buy-diamond').innerText === 'Owned'
       };
-      
-      localStorage.setItem(accKey, JSON.stringify(accData));
-      document.getElementById('acc-msg-in').innerText = 'Game Saved!';
-    });
+      localStorage.setItem('pixelpet_save', JSON.stringify(save));
+    }
 
-    document.getElementById('acc-load').addEventListener('click', () => {
-      if (!currentUser) return;
-      const accKey = 'pixelpet_acc_' + currentUser;
-      const accData = JSON.parse(localStorage.getItem(accKey));
+    function loadGame() {
+      const savedData = localStorage.getItem('pixelpet_save');
+      if (!savedData) return;
       
-      if (!accData.save) return document.getElementById('acc-msg-in').innerText = 'No save found!';
-      
-      const sv = accData.save;
+      const sv = JSON.parse(savedData);
       money = sv.money;
       stage = sv.stage;
       clicks = sv.clicks;
@@ -1429,7 +1368,7 @@
         upgAutoBtn.innerText = `[+] $${autoClickerCost}`;
         upgAutoBtn.parentElement.previousElementSibling.querySelector('p').innerText = `Clicks automatically! (${autoClickerCPS} CPS)`;
       } else {
-        buyAutoBtn.innerText = 'Buy ($50)';
+        buyAutoBtn.innerText = 'Buy ($500)';
         buyAutoBtn.disabled = false;
         upgAutoBtn.classList.add('hidden');
       }
@@ -1440,7 +1379,7 @@
         buyDiamondBtn.innerText = 'Owned';
         buyDiamondBtn.disabled = true;
       } else {
-        buyDiamondBtn.innerText = 'Buy ($10000)';
+        buyDiamondBtn.innerText = 'Buy ($500000)';
         buyDiamondBtn.disabled = false;
       }
       
@@ -1464,7 +1403,7 @@
         });
         document.body.appendChild(house);
       } else if (!sv.houseOwned) {
-         buyHouseBtn.innerText = 'Buy ($250)';
+         buyHouseBtn.innerText = 'Buy ($5000)';
          buyHouseBtn.disabled = false;
          const existingHouse = document.getElementById('house-el');
          if(existingHouse) existingHouse.remove();
@@ -1489,9 +1428,12 @@
       }
       
       updateMultiplierText();
-      
-      document.getElementById('acc-msg-in').innerText = 'Game Loaded!';
-    });
+      applyWorldTheme();
+    }
+
+    // Initialize auto save/load
+    loadGame();
+    setInterval(saveGame, 5000);
 
     function updateEquipButtons(equippedId) {
       ['default', 'golden', 'ninja', 'galaxy'].forEach(id => {
@@ -1512,8 +1454,8 @@
     });
 
     document.getElementById('buy-golden').addEventListener('click', (e) => {
-      if(money >= 50000) {
-        money -= 50000; moneyEl.innerText = `Money: $${money}`; goldenOwned = true;
+      if(!goldenOwned && money >= 1000000) {
+        money -= 1000000; moneyEl.innerText = `Money: $${money}`; goldenOwned = true;
         e.target.classList.add('hidden'); document.getElementById('equip-golden').classList.remove('hidden');
       }
     });
@@ -1522,8 +1464,8 @@
     });
 
     document.getElementById('buy-ninja').addEventListener('click', (e) => {
-      if(money >= 250000) {
-        money -= 250000; moneyEl.innerText = `Money: $${money}`; ninjaOwned = true;
+      if(!ninjaOwned && money >= 25000000) {
+        money -= 25000000; moneyEl.innerText = `Money: $${money}`; ninjaOwned = true;
         e.target.classList.add('hidden'); document.getElementById('equip-ninja').classList.remove('hidden');
       }
     });
@@ -1532,8 +1474,8 @@
     });
 
     document.getElementById('buy-galaxy').addEventListener('click', (e) => {
-      if(money >= 1000000) {
-        money -= 1000000; moneyEl.innerText = `Money: $${money}`; galaxyOwned = true;
+      if(!galaxyOwned && money >= 1000000000) {
+        money -= 1000000000; moneyEl.innerText = `Money: $${money}`; galaxyOwned = true;
         e.target.classList.add('hidden'); document.getElementById('equip-galaxy').classList.remove('hidden');
       }
     });
